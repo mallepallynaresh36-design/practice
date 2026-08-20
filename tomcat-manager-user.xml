@@ -1,0 +1,7 @@
+<!-- Example only. Add the user to TOMCAT_HOME/conf/tomcat-users.xml.
+Do not commit real passwords to Git. Replace CHANGE_ME locally. -->
+
+<role rolename="manager-script"/>
+<user username="jenkins-deploy"
+      password="CHANGE_ME"
+      roles="manager-script"/>
