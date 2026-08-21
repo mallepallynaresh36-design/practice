@@ -1,0 +1,44 @@
+# Optional: spin up a local Jenkins + SonarQube stack to practice/test
+# this pipeline end-to-end on your own machine before using a real
+# corporate Jenkins/Sonar setup.
+#
+# Usage:
+#   cd local-devops-stack
+#   docker compose up -d
+#   Jenkins  -> http://localhost:8080
+#   SonarQube -> http://localhost:9000  (default login: admin / admin)
+#
+# Note: give the Jenkins container access to the host's Docker daemon
+# (via the socket mount below) so pipeline "docker build" steps work.
+
+version: "3.8"
+
+services:
+  jenkins:
+    image: jenkins/jenkins:lts-jdk17
+    container_name: jenkins
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    user: root   # simplifies docker.sock access for local practice only - avoid in real prod
+
+  sonarqube:
+    image: sonarqube:community
+    container_name: sonarqube
+    ports:
+      - "9000:9000"
+    environment:
+      - SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true
+    volumes:
+      - sonar_data:/opt/sonarqube/data
+      - sonar_logs:/opt/sonarqube/logs
+      - sonar_extensions:/opt/sonarqube/extensions
+
+volumes:
+  jenkins_home:
+  sonar_data:
+  sonar_logs:
+  sonar_extensions:
